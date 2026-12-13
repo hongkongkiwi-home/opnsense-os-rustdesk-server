@@ -1,0 +1,9 @@
+<menu>
+    <Services>
+        <RustDesk VisibleName="RustDesk Server" cssClass="fa fa-desktop fa-fw">
+            <Overview VisibleName="Overview" url="/ui/rustdesk/index" Order="10"/>
+            <Settings VisibleName="Settings" url="/ui/rustdesk/index/settings" Order="20"/>
+            <Logs VisibleName="Logs" url="/ui/rustdesk/index/logs" Order="30"/>
+        </RustDesk>
+    </Services>
+</menu>

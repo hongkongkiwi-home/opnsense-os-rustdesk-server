@@ -1,0 +1,16 @@
+<metadata>
+    <rustdesk>
+        <filename>RustDesk.js</filename>
+        <endpoints>
+            <endpoint>/api/rustdesk/service/stats</endpoint>
+        </endpoints>
+        <translations>
+            <title>RustDesk Server</title>
+            <hbbs>ID Server (hbbs)</hbbs>
+            <hbbr>Relay Server (hbbr)</hbbr>
+            <host>Hostname</host>
+            <running>Running</running>
+            <stopped>Stopped</stopped>
+        </translations>
+    </rustdesk>
+</metadata>

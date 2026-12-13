@@ -1,0 +1,12 @@
+#!/bin/sh
+if [ -x /usr/local/etc/rc.d/rustdesk-hbbr ]; then
+    /usr/local/etc/rc.d/rustdesk-hbbr enabled >/dev/null 2>&1 && {
+        /usr/local/etc/rc.d/rustdesk-hbbr status >/dev/null 2>&1 || /usr/local/etc/rc.d/rustdesk-hbbr start </dev/null >/dev/null 2>&1
+    }
+fi
+if [ -x /usr/local/etc/rc.d/rustdesk-hbbs ]; then
+    /usr/local/etc/rc.d/rustdesk-hbbs enabled >/dev/null 2>&1 && {
+        /usr/local/etc/rc.d/rustdesk-hbbs status >/dev/null 2>&1 || /usr/local/etc/rc.d/rustdesk-hbbs start </dev/null >/dev/null 2>&1
+    }
+fi
+exit 0

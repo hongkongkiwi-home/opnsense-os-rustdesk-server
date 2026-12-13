@@ -1,0 +1,5 @@
+dist/
+*.pkg
+.DS_Store
+*.swp
+*.tmp

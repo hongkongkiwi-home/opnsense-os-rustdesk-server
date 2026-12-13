@@ -1,0 +1,70 @@
+<form>
+    <field>
+        <id>general.enabled</id>
+        <label>Enable RustDesk Server</label>
+        <type>checkbox</type>
+        <help>Master switch for managing hbbs and hbbr on OPNsense.</help>
+    </field>
+    <field>
+        <id>general.hbbs_enabled</id>
+        <label>Enable ID / Rendezvous Server (hbbs)</label>
+        <type>checkbox</type>
+        <help>Handles client ID registration, key verification, and UDP hole-punching (default ports 21115/tcp and 21116/tcp+udp).</help>
+    </field>
+    <field>
+        <id>general.hbbr_enabled</id>
+        <label>Enable Relay Server (hbbr)</label>
+        <type>checkbox</type>
+        <help>Fallback encrypted traffic relay when direct peer-to-peer fails (default port 21117/tcp).</help>
+    </field>
+    <field>
+        <id>general.relay_host</id>
+        <label>Public / DDNS Hostname</label>
+        <type>text</type>
+        <help>Hostname or IP passed to hbbs via -r &lt;host&gt;:&lt;hbbr_port&gt; (e.g. rustdesk.opnsense.starship.nexus).</help>
+    </field>
+    <field>
+        <id>general.hbbs_port</id>
+        <label>hbbs Port</label>
+        <type>text</type>
+        <help>Default is 21116. Changing this also shifts the NAT test port (port - 1).</help>
+    </field>
+    <field>
+        <id>general.hbbr_port</id>
+        <label>hbbr Port</label>
+        <type>text</type>
+        <help>Default is 21117.</help>
+    </field>
+    <field>
+        <id>general.require_key</id>
+        <label>Require Public Key (-k _)</label>
+        <type>checkbox</type>
+        <help>Recommended. Prevents unauthorized third parties from using your relay as an open proxy.</help>
+    </field>
+    <field>
+        <id>general.lan_mask</id>
+        <label>LAN Mask (--mask)</label>
+        <type>text</type>
+        <help>Optional CIDR treated as LAN by hbbs (e.g. 192.168.30.0/24) so local peers connect directly.</help>
+    </field>
+    <field>
+        <id>general.data_dir</id>
+        <label>Data Directory</label>
+        <type>text</type>
+        <help>Directory holding db_v2.sqlite3, id_ed25519, and id_ed25519.pub (default /var/db/rustdesk-server).</help>
+    </field>
+    <field>
+        <id>general.extra_hbbs_args</id>
+        <label>Extra hbbs Arguments</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Optional additional CLI flags appended to hbbs.</help>
+    </field>
+    <field>
+        <id>general.extra_hbbr_args</id>
+        <label>Extra hbbr Arguments</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Optional additional CLI flags appended to hbbr.</help>
+    </field>
+</form>

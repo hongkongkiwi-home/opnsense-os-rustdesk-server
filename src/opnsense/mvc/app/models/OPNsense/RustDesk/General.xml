@@ -1,0 +1,53 @@
+<model>
+    <mount>//OPNsense/RustDesk/general</mount>
+    <version>1.0.0</version>
+    <description>RustDesk Self-Hosted Server (hbbs and hbbr)</description>
+    <items>
+        <enabled type="BooleanField">
+            <Default>0</Default>
+            <Required>Y</Required>
+        </enabled>
+        <hbbs_enabled type="BooleanField">
+            <Default>1</Default>
+            <Required>Y</Required>
+        </hbbs_enabled>
+        <hbbr_enabled type="BooleanField">
+            <Default>1</Default>
+            <Required>Y</Required>
+        </hbbr_enabled>
+        <relay_host type="TextField">
+            <Required>N</Required>
+            <Mask>/^[A-Za-z0-9.\-:\[\]]{0,253}$/</Mask>
+            <ValidationMessage>Relay host must be a valid hostname or IP address.</ValidationMessage>
+        </relay_host>
+        <hbbs_port type="PortField">
+            <Default>21116</Default>
+            <Required>Y</Required>
+        </hbbs_port>
+        <hbbr_port type="PortField">
+            <Default>21117</Default>
+            <Required>Y</Required>
+        </hbbr_port>
+        <require_key type="BooleanField">
+            <Default>1</Default>
+            <Required>Y</Required>
+        </require_key>
+        <lan_mask type="TextField">
+            <Required>N</Required>
+            <Mask>/^[0-9a-fA-F:.,\/ ]{0,128}$/</Mask>
+            <ValidationMessage>LAN mask must be a valid CIDR (e.g. 192.168.30.0/24).</ValidationMessage>
+        </lan_mask>
+        <data_dir type="TextField">
+            <Default>/var/db/rustdesk-server</Default>
+            <Required>Y</Required>
+            <Mask>/^\/[A-Za-z0-9._\-\/]+$/</Mask>
+            <ValidationMessage>Data directory must be an absolute path.</ValidationMessage>
+        </data_dir>
+        <extra_hbbs_args type="TextField">
+            <Required>N</Required>
+        </extra_hbbs_args>
+        <extra_hbbr_args type="TextField">
+            <Required>N</Required>
+        </extra_hbbr_args>
+    </items>
+</model>

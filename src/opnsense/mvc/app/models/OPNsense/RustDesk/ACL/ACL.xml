@@ -1,0 +1,9 @@
+<acl>
+    <page-services-rustdesk>
+        <name>Services: RustDesk Server</name>
+        <patterns>
+            <pattern>ui/rustdesk/*</pattern>
+            <pattern>api/rustdesk/*</pattern>
+        </patterns>
+    </page-services-rustdesk>
+</acl>
