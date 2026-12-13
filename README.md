@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/banner.png" alt="OPNsense RustDesk Server" width="100%" />
+
 # OPNsense RustDesk Server (`os-rustdesk-server`)
 
 **Native OPNsense plugin for managing a self-hosted RustDesk ID/rendezvous (`hbbs`) and relay (`hbbr`) server using FreeBSD's official `rustdesk-server` package.**
@@ -25,6 +27,14 @@
 </p>
 
 </div>
+
+---
+
+## Screenshot
+
+> Showcase visual illustrating the **Services → RustDesk Server → Overview** panel.
+
+![OPNsense RustDesk Server Dashboard](docs/images/dashboard.png)
 
 ---
 

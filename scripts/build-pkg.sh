@@ -5,6 +5,8 @@ set -eu
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+DEFAULT_ABI="$(pkg config ABI 2>/dev/null || echo FreeBSD:15:amd64)"
+ABI="${RUSTDESK_ABI:-${DEFAULT_ABI}}"
 DEFAULT_VERSION="$(awk -F= '/^PLUGIN_VERSION/ {gsub(/[ \t]/, "", $2); print $2; exit}' "$REPO_ROOT/Makefile" 2>/dev/null || echo 1.0.0)"
 VERSION="${RUSTDESK_PLUGIN_VERSION:-${DEFAULT_VERSION:-1.0.0}}"
 STAGE="$REPO_ROOT/dist/pkg-stage"
@@ -31,7 +33,7 @@ comment: "RustDesk Self-Hosted ID/Rendezvous (hbbs) and Relay (hbbr) Server"
 www: "https://github.com/hongkongkiwi/opnsense-os-rustdesk-server"
 maintainer: "andy@starship.nexus"
 prefix: "/"
-abi: "${RUSTDESK_ABI:-FreeBSD:15:amd64}"
+abi: "${ABI}"
 desc: "OPNsense plugin for managing a self-hosted RustDesk ID/rendezvous (hbbs) and relay (hbbr) server using FreeBSD's native rustdesk-server package."
 scripts: {
   post-install: "if [ -f /usr/local/etc/rc.d/configd ]; then /usr/local/etc/rc.d/configd restart; fi\nif [ -f /usr/local/opnsense/mvc/script/run_migrations.php ]; then /usr/local/opnsense/mvc/script/run_migrations.php OPNsense/RustDesk; fi\nif [ -x /usr/local/sbin/configctl ]; then /usr/local/sbin/configctl template reload OPNsense/RustDesk >/dev/null 2>&1 || true; /usr/local/sbin/configctl template reload OPNsense/Syslog >/dev/null 2>&1 || true; /usr/local/sbin/configctl syslog reload >/dev/null 2>&1 || true; fi\nif [ -f /usr/local/etc/rc.configure_plugins ]; then /usr/local/etc/rc.configure_plugins POST_INSTALL; fi\n/usr/local/etc/rc.syshook.d/start/91-rustdesk >/dev/null 2>&1 || true"
