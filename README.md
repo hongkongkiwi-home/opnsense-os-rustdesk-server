@@ -116,7 +116,7 @@ Add inbound `pass` rules on your WAN interface pointing to `(self)`:
 
 ## Coexistence & Dynamic DNS
 
-- **Hysteria2 UDP port hopping (`os-selfservicevpn`)**: If you use Hysteria2 UDP port hopping on `20000-50000`, PF will redirect `21116/UDP` to Hysteria2 and break `hbbs` hole-punching. Shift Hysteria2 port hopping to **`22000-50000`** in both the NAT/filter rules and `os-selfservicevpn`. The plugin's Overview tab automatically flags active PF UDP redirect conflicts.
+- **Hysteria2 UDP port hopping (`os-stealth-tunnels`)**: If you use Hysteria2 UDP port hopping on `20000-50000`, PF will redirect `21116/UDP` to Hysteria2 and break `hbbs` hole-punching. Shift Hysteria2 port hopping to **`22000-50000`** in both the NAT/filter rules and `os-stealth-tunnels`. The plugin's Overview tab automatically flags active PF UDP redirect conflicts.
 - **Dynamic DNS (Cloudflare / DDNS)**:
   - Verify your WAN IP is public (no CGNAT).
   - Create a **DNS-only (grey cloud)** `CNAME` (e.g. `rustdesk.opnsense.example.com → home.example.com`, TTL `300`).
@@ -178,7 +178,7 @@ sh scripts/uninstall.sh --purge  # also removes state, keys, and logs
 
 ## Related OPNsense Plugins
 
-- **[`os-selfservicevpn`](https://github.com/hongkongkiwi/opnsense-os-selfservice-vpn)** — Unified OPNsense plugin & Rust daemon for VLESS+Reality, Hysteria2, AmneziaWG, residential exit-node failover, and self-service client management.
+- **[`os-stealth-tunnels`](https://github.com/hongkongkiwi/opnsense-os-stealth-tunnels)** — Unified OPNsense plugin & Rust daemon for VLESS+Reality, Hysteria2, AmneziaWG, residential exit-node failover, and self-service client management.
 - **[`os-proxycheap`](https://github.com/hongkongkiwi/opnsense-os-proxycheap)** — Native OPNsense plugin & Rust daemon for Proxy-Cheap account sync, WAN IP whitelisting, and FreeBSD PF + Xray-core policy routing.
 
 ## License

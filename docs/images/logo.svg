@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="rd-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="rd-accent" x1="20" y1="18" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="55%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#rd-bg)" stroke="url(#rd-accent)" stroke-width="3"/>
+  <!-- Relay arcs -->
+  <path d="M40 46C46 34 55 28 64 28C73 28 82 34 88 46" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M88 82C82 94 73 100 64 100C55 100 46 94 40 82" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Left & right remote screens -->
+  <rect x="20" y="50" width="26" height="20" rx="4" fill="#0f172a" stroke="#f8fafc" stroke-width="3.5"/>
+  <path d="M27 76H39" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="82" y="50" width="26" height="20" rx="4" fill="#0f172a" stroke="#f8fafc" stroke-width="3.5"/>
+  <path d="M89 76H101" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Central hbbs/hbbr rendezvous core -->
+  <circle cx="64" cy="60" r="11" fill="#0f172a" stroke="url(#rd-accent)" stroke-width="4"/>
+  <circle cx="64" cy="60" r="4" fill="#f97316"/>
+  <path d="M46 60H53M75 60H82" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
