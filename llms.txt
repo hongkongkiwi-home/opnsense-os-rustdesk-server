@@ -1,0 +1,37 @@
+# OPNsense RustDesk Server (`os-rustdesk-server`)
+
+> Native OPNsense plugin for managing a self-hosted RustDesk ID/rendezvous (`hbbs`) and encrypted relay (`hbbr`) server using FreeBSD's official `rustdesk-server` package (~20 MB RSS total).
+
+## Quick Facts
+- **Repository:** https://github.com/hongkongkiwi/opnsense-os-rustdesk-server
+- **Package / Plugin:** `os-rustdesk-server` (`PLUGIN_NAME=rustdesk-server`)
+- **OPNsense Menu:** `Services → RustDesk Server` (`Overview`, `Settings`, `Logs`)
+- **Config XML Root:** `/conf/config.xml` → `<OPNsense><RustDesk>`
+- **Binaries:** `/usr/local/bin/hbbs`, `/usr/local/bin/hbbr` (run as unprivileged `rustdesk` user)
+- **Data Directory:** `/var/db/rustdesk-server` (`db_v2.sqlite3`, `id_ed25519`, `id_ed25519.pub`)
+- **Boot Hook / Logs:** `/usr/local/etc/rc.syshook.d/start/91-rustdesk`, `/var/log/rustdesk/rustdesk_YYYYMMDD.log`
+
+## Install & Deploy
+- **1-line installer on OPNsense (as root):**
+  `fetch -o - https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-rustdesk-server/main/scripts/install.sh | sh`
+- **Deploy from macOS/Linux over SSH:**
+  `sh scripts/deploy.sh root@<opnsense-ip>`
+- **Install FreeBSD `rustdesk-server` binaries:**
+  Click **Install rustdesk-server** in `Services → RustDesk Server → Overview` (ABI-aware fetcher from `pkg.freebsd.org`).
+- **Uninstall:**
+  `sh scripts/uninstall.sh`
+
+## Required WAN Firewall Rules (to `(self)`)
+- `21115/tcp` — `hbbs` NAT type test
+- `21116/tcp` & `21116/udp` — `hbbs` ID registration & UDP hole-punching
+- `21117/tcp` — `hbbr` encrypted relay fallback
+- Do **not** put `hbbs`/`hbbr` behind an HTTP/L7 reverse proxy (breaks UDP hole-punching).
+
+## Coexistence & Security
+- **Key enforcement:** `-k _` is enabled by default to prevent open-relay abuse.
+- **Hysteria2 UDP port hopping (`os-stealth-tunnels`):** Ensure PF UDP port-hopping range does not cover `21116/udp` (e.g., use `22000-50000`). The Overview tab automatically detects active PF UDP redirect conflicts.
+
+## Documentation
+- [README.md](https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-rustdesk-server/main/README.md): Installation, firewall rules, DDNS, client setup, and troubleshooting
+- [CHANGELOG.md](https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-rustdesk-server/main/CHANGELOG.md): Release history
+- [SECURITY.md](https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-rustdesk-server/main/SECURITY.md): Security policy
