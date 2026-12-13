@@ -166,6 +166,11 @@ sh scripts/uninstall.sh          # keeps /var/db/rustdesk-server keys & DB
 sh scripts/uninstall.sh --purge  # also removes state, keys, and logs
 ```
 
+## Related OPNsense Plugins
+
+- **[`os-selfservicevpn`](https://github.com/hongkongkiwi/opnsense-os-selfservice-vpn)** — Unified OPNsense plugin & Rust daemon for VLESS+Reality, Hysteria2, AmneziaWG, residential exit-node failover, and self-service client management.
+- **[`os-proxycheap`](https://github.com/hongkongkiwi/opnsense-os-proxycheap)** — Native OPNsense plugin & Rust daemon for Proxy-Cheap account sync, WAN IP whitelisting, and FreeBSD PF + Xray-core policy routing.
+
 ## License
 
 BSD-2-Clause — see [LICENSE](LICENSE).
