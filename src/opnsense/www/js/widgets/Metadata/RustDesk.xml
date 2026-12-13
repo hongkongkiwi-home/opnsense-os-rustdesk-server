@@ -1,16 +1,27 @@
 <metadata>
     <rustdesk>
         <filename>RustDesk.js</filename>
+        <link>/ui/rustdesk/index</link>
         <endpoints>
             <endpoint>/api/rustdesk/service/stats</endpoint>
         </endpoints>
         <translations>
             <title>RustDesk Server</title>
+            <status>Status</status>
             <hbbs>ID Server (hbbs)</hbbs>
             <hbbr>Relay Server (hbbr)</hbbr>
             <host>Hostname</host>
+            <ports>Listening Ports</ports>
+            <key_auth>Key Enforcement</key_auth>
+            <pf_check>UDP Port Check</pf_check>
+            <version>Version</version>
             <running>Running</running>
             <stopped>Stopped</stopped>
+            <required>Required</required>
+            <optional>Optional</optional>
+            <ok>OK</ok>
+            <udp_conflict>Conflict</udp_conflict>
+            <unavailable>Unavailable</unavailable>
         </translations>
     </rustdesk>
 </metadata>
