@@ -35,11 +35,32 @@ $(document).ready(function() {
            .show();
     }
 
+    function decodeHtmlEntities(str) {
+        var ta = document.createElement('textarea');
+        ta.innerHTML = str == null ? '' : String(str);
+        return ta.value;
+    }
+
+    function syncPageTitle(tabId) {
+        var labels = {
+            'tab-overview-link': 'Overview',
+            'tab-settings-link': 'Settings',
+            'tab-logs-link': 'Logs'
+        };
+        var label = labels[tabId];
+        if (!label) return;
+        var $h1 = $('.page-content-head h1').first();
+        if ($h1.length) {
+            var txt = $h1.text().replace(/:\s*(Overview|Settings|Logs)\s*$/, '');
+            $h1.text(txt + ': ' + label);
+        }
+    }
+
     function loadLogs() {
         var source = $('#rd-log-source').val() || 'hbbs';
         ajaxGet('/api/rustdesk/service/logs?source=' + encodeURIComponent(source) + '&lines=150', {}, function(data) {
             if (data && data.ok) {
-                $('#rd-log-output').text(data.lines || '(no log output)');
+                $('#rd-log-output').text(decodeHtmlEntities(data.lines) || '(no log output)');
             }
         });
     }
@@ -140,7 +161,9 @@ $(document).ready(function() {
     });
 
     $('a[data-toggle="tab"]').on('shown.bs.tab', function(e) {
-        if ($(e.target).attr('id') === 'tab-logs-link') {
+        var id = $(e.target).attr('id');
+        syncPageTitle(id);
+        if (id === 'tab-logs-link') {
             loadLogs();
         }
     });
@@ -166,36 +189,39 @@ $(document).ready(function() {
             {{ lang._('An active PF NAT redirect covers the configured hbbs UDP port (e.g. Hysteria2 port hopping). Adjust the redirect range so hbbs UDP hole-punching is not swallowed.') }}
         </div>
 
-        <div class="row" style="margin-bottom:15px;">
-            <div class="col-md-12">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
                 <button id="btn-rd-start" class="btn btn-success btn-sm"><i class="fa fa-play"></i> {{ lang._('Start') }}</button>
                 <button id="btn-rd-restart" class="btn btn-warning btn-sm"><i class="fa fa-refresh"></i> {{ lang._('Restart') }}</button>
                 <button id="btn-rd-stop" class="btn btn-danger btn-sm"><i class="fa fa-stop"></i> {{ lang._('Stop') }}</button>
-                <button id="btn-rd-apply" class="btn btn-primary btn-sm"><i class="fa fa-cogs"></i> {{ lang._('Apply &amp; Reload') }}</button>
-                <button id="btn-rd-refresh" class="btn btn-default btn-sm pull-right"><i class="fa fa-sync"></i> {{ lang._('Refresh') }}</button>
+                <button id="btn-rd-apply" class="btn btn-primary btn-sm"><i class="fa fa-cogs"></i> {{ lang._('Apply & Reload') }}</button>
             </div>
+            <button id="btn-rd-refresh" class="btn btn-default btn-sm"><i class="fa fa-sync"></i> {{ lang._('Refresh') }}</button>
         </div>
 
+        <div class="table-responsive" style="overflow-x:auto; max-width:100%;">
         <table class="table table-condensed table-striped">
             <tbody>
-                <tr><td style="width:220px;"><strong>{{ lang._('ID Server (hbbs)') }}</strong></td><td id="rd-hbbs-status">-</td></tr>
-                <tr><td><strong>{{ lang._('Relay Server (hbbr)') }}</strong></td><td id="rd-hbbr-status">-</td></tr>
-                <tr><td><strong>{{ lang._('Version') }}</strong></td><td id="rd-version">-</td></tr>
-                <tr><td><strong>{{ lang._('Listening Ports') }}</strong></td><td id="rd-listening-ports" style="font-family:monospace;">-</td></tr>
-                <tr><td><strong>{{ lang._('Key Authentication') }}</strong></td><td id="rd-key-mode">-</td></tr>
+                <tr><td style="width:28%; min-width:160px; max-width:240px;"><strong>{{ lang._('ID Server (hbbs)') }}</strong></td><td id="rd-hbbs-status" style="word-break:break-word;">-</td></tr>
+                <tr><td><strong>{{ lang._('Relay Server (hbbr)') }}</strong></td><td id="rd-hbbr-status" style="word-break:break-word;">-</td></tr>
+                <tr><td><strong>{{ lang._('Version') }}</strong></td><td id="rd-version" style="word-break:break-word;">-</td></tr>
+                <tr><td><strong>{{ lang._('Listening Ports') }}</strong></td><td id="rd-listening-ports" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-word;">-</td></tr>
+                <tr><td><strong>{{ lang._('Key Authentication') }}</strong></td><td id="rd-key-mode" style="word-break:break-word;">-</td></tr>
             </tbody>
         </table>
+        </div>
 
         <h4>{{ lang._('Client Configuration') }}</h4>
+        <div class="table-responsive" style="overflow-x:auto; max-width:100%;">
         <table class="table table-condensed table-bordered">
             <tbody>
-                <tr><td style="width:220px;"><strong>{{ lang._('ID Server') }}</strong></td><td id="rd-id-server" style="font-family:monospace;">-</td></tr>
-                <tr><td><strong>{{ lang._('Relay Server') }}</strong></td><td id="rd-relay-server" style="font-family:monospace;">-</td></tr>
+                <tr><td style="width:28%; min-width:160px; max-width:240px;"><strong>{{ lang._('ID Server') }}</strong></td><td id="rd-id-server" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-word;">-</td></tr>
+                <tr><td><strong>{{ lang._('Relay Server') }}</strong></td><td id="rd-relay-server" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-word;">-</td></tr>
                 <tr>
                     <td><strong>{{ lang._('Public Key (id_ed25519.pub)') }}</strong></td>
                     <td>
                         <div class="input-group">
-                            <input id="rd-pubkey" type="text" class="form-control" readonly style="font-family:monospace;" />
+                            <input id="rd-pubkey" type="text" class="form-control" readonly style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;" />
                             <span class="input-group-btn">
                                 <button id="btn-rd-copy-key" class="btn btn-default" type="button" title="{{ lang._('Copy public key') }}"><i class="fa fa-copy"></i></button>
                                 <button id="btn-rd-rotate-key" class="btn btn-danger" type="button" title="{{ lang._('Rotate keypair') }}"><i class="fa fa-key"></i> {{ lang._('Rotate') }}</button>
@@ -207,7 +233,7 @@ $(document).ready(function() {
                     <td><strong>{{ lang._('Client Import (Base64)') }}</strong></td>
                     <td>
                         <div class="input-group">
-                            <input id="rd-client-b64" type="text" class="form-control" readonly style="font-family:monospace;" />
+                            <input id="rd-client-b64" type="text" class="form-control" readonly style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;" />
                             <span class="input-group-btn">
                                 <button id="btn-rd-copy-b64" class="btn btn-default" type="button" title="{{ lang._('Copy client import config') }}"><i class="fa fa-copy"></i></button>
                             </span>
@@ -216,27 +242,24 @@ $(document).ready(function() {
                 </tr>
             </tbody>
         </table>
+        </div>
     </div>
 
     <div id="settings" class="tab-pane fade" style="padding:15px;">
         {{ partial("layout_partials/base_form",['fields':generalForm,'id':'frm_general_settings']) }}
-        <div class="col-md-12" style="margin-top:10px;">
-            <button id="btn-rd-save" class="btn btn-primary"><i class="fa fa-save"></i> {{ lang._('Save &amp; Apply') }}</button>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.2);">
+            <button id="btn-rd-save" class="btn btn-primary"><i class="fa fa-save"></i> {{ lang._('Save & Apply') }}</button>
         </div>
     </div>
 
     <div id="logs" class="tab-pane fade" style="padding:15px;">
-        <div class="row" style="margin-bottom:10px;">
-            <div class="col-md-3">
-                <select id="rd-log-source" class="form-control">
-                    <option value="hbbs">hbbs (ID / Rendezvous)</option>
-                    <option value="hbbr">hbbr (Relay)</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <button id="btn-rd-logs-refresh" class="btn btn-default"><i class="fa fa-refresh"></i> {{ lang._('Refresh') }}</button>
-            </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;">
+            <select id="rd-log-source" class="form-control" style="width:auto; min-width:230px; height:auto; min-height:34px; line-height:1.4; padding:6px 10px;">
+                <option value="hbbs">hbbs (ID / Rendezvous)</option>
+                <option value="hbbr">hbbr (Relay)</option>
+            </select>
+            <button id="btn-rd-logs-refresh" class="btn btn-default"><i class="fa fa-refresh"></i> {{ lang._('Refresh') }}</button>
         </div>
-        <pre id="rd-log-output" style="max-height:420px; overflow:auto;">{{ lang._('Loading...') }}</pre>
+        <pre id="rd-log-output" style="background:rgba(15,23,42,0.72); color:#e2e8f0; border:1px solid rgba(148,163,184,0.24); border-radius:6px; padding:12px; max-height:460px; overflow:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; white-space:pre-wrap; word-break:break-word;">{{ lang._('Loading...') }}</pre>
     </div>
 </div>
