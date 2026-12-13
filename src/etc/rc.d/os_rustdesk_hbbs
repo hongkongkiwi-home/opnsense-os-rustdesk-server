@@ -1,0 +1,43 @@
+#!/bin/sh
+
+# PROVIDE: os_rustdesk_hbbs
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name=rustdesk_hbbs
+desc="RustDesk ID/Rendezvous Server (syslog-integrated)"
+rcvar=rustdesk_hbbs_enable
+
+load_rc_config $name
+
+: ${rustdesk_hbbs_enable:=NO}
+: ${rustdesk_hbbs_ip:=127.0.0.1}
+: ${rustdesk_hbbs_args:="-r ${rustdesk_hbbs_ip} -k _"}
+: ${rustdesk_hbbs_user:=rustdesk}
+: ${rustdesk_hbbs_group:=rustdesk}
+: ${rustdesk_hbbs_chdir:=/var/db/rustdesk-server}
+
+pidfile=/var/run/rustdesk_hbbs.pid
+command=/usr/sbin/daemon
+procname=/usr/local/bin/hbbs
+command_args="-S -T ${name} -p ${pidfile} /usr/bin/env RUST_LOG=info ${procname} ${rustdesk_hbbs_args}"
+
+start_precmd=os_rustdesk_hbbs_precmd
+
+os_rustdesk_hbbs_precmd()
+{
+    if [ -e "${pidfile}" ]; then
+        chown "${rustdesk_hbbs_user}:${rustdesk_hbbs_group}" "${pidfile}"
+    else
+        install -o "${rustdesk_hbbs_user}" -g "${rustdesk_hbbs_group}" /dev/null "${pidfile}"
+    fi
+    if [ ! -d "${rustdesk_hbbs_chdir}" ]; then
+        mkdir -p -m 770 "${rustdesk_hbbs_chdir}"
+    fi
+    chown -R "${rustdesk_hbbs_user}:${rustdesk_hbbs_group}" "${rustdesk_hbbs_chdir}"
+    chmod 770 "${rustdesk_hbbs_chdir}"
+}
+
+run_rc_command "$1"

@@ -6,6 +6,15 @@ function rustdesk_enabled()
     return (string)$model->enabled === '1';
 }
 
+function rustdesk_syslog()
+{
+    return [
+        'rustdesk' => [
+            'facility' => ['rustdesk_hbbs', 'rustdesk_hbbr'],
+        ],
+    ];
+}
+
 function rustdesk_services()
 {
     $services = [];

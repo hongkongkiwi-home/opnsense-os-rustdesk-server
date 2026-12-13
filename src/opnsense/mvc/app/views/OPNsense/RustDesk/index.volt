@@ -25,6 +25,14 @@ $(document).ready(function() {
         });
     }
 
+    function showMsg(text, level) {
+        var $el = $('#rd-action-msg');
+        $el.removeClass('alert-success alert-danger alert-info alert-warning')
+           .addClass('alert-' + (level || 'info'))
+           .text(text)
+           .show();
+    }
+
     function loadLogs() {
         var source = $('#rd-log-source').val() || 'hbbs';
         ajaxGet('/api/rustdesk/service/logs?source=' + encodeURIComponent(source) + '&lines=150', {}, function(data) {
@@ -55,31 +63,49 @@ $(document).ready(function() {
     $('#btn-rd-save').click(function() {
         saveFormToEndpoint('/api/rustdesk/general/set', 'frm_general_settings', function() {
             ajaxCall('/api/rustdesk/service/reconfigure', {}, function() {
+                showMsg('Settings saved and services reloaded.', 'success');
                 loadStats();
+                loadLogs();
             });
         });
     });
 
     $('#btn-rd-apply').click(function() {
-        ajaxCall('/api/rustdesk/service/reconfigure', {}, loadStats);
+        ajaxCall('/api/rustdesk/service/reconfigure', {}, function() {
+            showMsg('Configuration applied and services reloaded.', 'success');
+            loadStats();
+            loadLogs();
+        });
     });
 
     $('#btn-rd-start').click(function() {
-        ajaxCall('/api/rustdesk/service/start', {}, loadStats);
+        ajaxCall('/api/rustdesk/service/start', {}, function() {
+            showMsg('RustDesk services started.', 'success');
+            loadStats();
+            loadLogs();
+        });
     });
 
     $('#btn-rd-stop').click(function() {
-        ajaxCall('/api/rustdesk/service/stop', {}, loadStats);
+        ajaxCall('/api/rustdesk/service/stop', {}, function() {
+            showMsg('RustDesk services stopped.', 'warning');
+            loadStats();
+        });
     });
 
     $('#btn-rd-restart').click(function() {
-        ajaxCall('/api/rustdesk/service/restart', {}, loadStats);
+        ajaxCall('/api/rustdesk/service/restart', {}, function() {
+            showMsg('RustDesk services restarted.', 'success');
+            loadStats();
+            loadLogs();
+        });
     });
 
     $('#btn-rd-copy-key').click(function() {
         var val = $('#rd-pubkey').val();
         if (val && navigator.clipboard) {
             navigator.clipboard.writeText(val);
+            showMsg('Public key copied to clipboard.', 'info');
         }
     });
 
@@ -87,6 +113,7 @@ $(document).ready(function() {
         $('#btn-rd-install').prop('disabled', true);
         ajaxCall('/api/rustdesk/service/installServer', {}, function(data) {
             $('#btn-rd-install').prop('disabled', false);
+            showMsg(data && data.ok ? 'rustdesk-server installed (' + (data.version || 'OK') + ').' : 'Install failed.', data && data.ok ? 'success' : 'danger');
             loadStats();
         });
     });
@@ -95,7 +122,11 @@ $(document).ready(function() {
         if (!confirm('Rotating the Ed25519 keypair will disconnect existing clients until they are updated with the new public key. Continue?')) {
             return;
         }
-        ajaxCall('/api/rustdesk/service/rotateKey', {}, loadStats);
+        ajaxCall('/api/rustdesk/service/rotateKey', {}, function(data) {
+            showMsg(data && data.ok ? 'Keypair rotated. Update clients with the new public key.' : 'Key rotation failed.', data && data.ok ? 'warning' : 'danger');
+            loadStats();
+            loadLogs();
+        });
     });
 
     $('a[data-toggle="tab"]').on('shown.bs.tab', function(e) {
@@ -113,6 +144,7 @@ $(document).ready(function() {
 </ul>
 
 <div class="tab-content content-box tab-content">
+    <div id="rd-action-msg" class="alert alert-info" style="display:none; margin:15px 15px 0 15px;"></div>
     <div id="overview" class="tab-pane fade in active" style="padding:15px;">
         <div id="rd-install-warning" class="alert alert-warning" style="display:none;">
             <strong>{{ lang._('rustdesk-server binaries not installed.') }}</strong>

@@ -1,0 +1,42 @@
+#!/bin/sh
+
+# PROVIDE: os_rustdesk_hbbr
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name=rustdesk_hbbr
+desc="RustDesk Relay Server (syslog-integrated)"
+rcvar=rustdesk_hbbr_enable
+
+load_rc_config $name
+
+: ${rustdesk_hbbr_enable:=NO}
+: ${rustdesk_hbbr_args:="-k _"}
+: ${rustdesk_hbbr_user:=rustdesk}
+: ${rustdesk_hbbr_group:=rustdesk}
+: ${rustdesk_hbbr_chdir:=/var/db/rustdesk-server}
+
+pidfile=/var/run/rustdesk_hbbr.pid
+command=/usr/sbin/daemon
+procname=/usr/local/bin/hbbr
+command_args="-S -T ${name} -p ${pidfile} /usr/bin/env RUST_LOG=info ${procname} ${rustdesk_hbbr_args}"
+
+start_precmd=os_rustdesk_hbbr_precmd
+
+os_rustdesk_hbbr_precmd()
+{
+    if [ -e "${pidfile}" ]; then
+        chown "${rustdesk_hbbr_user}:${rustdesk_hbbr_group}" "${pidfile}"
+    else
+        install -o "${rustdesk_hbbr_user}" -g "${rustdesk_hbbr_group}" /dev/null "${pidfile}"
+    fi
+    if [ ! -d "${rustdesk_hbbr_chdir}" ]; then
+        mkdir -p -m 770 "${rustdesk_hbbr_chdir}"
+    fi
+    chown -R "${rustdesk_hbbr_user}:${rustdesk_hbbr_group}" "${rustdesk_hbbr_chdir}"
+    chmod 770 "${rustdesk_hbbr_chdir}"
+}
+
+run_rc_command "$1"

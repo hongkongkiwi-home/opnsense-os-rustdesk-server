@@ -1,12 +1,17 @@
 #!/bin/sh
-if [ -x /usr/local/etc/rc.d/rustdesk-hbbr ]; then
-    /usr/local/etc/rc.d/rustdesk-hbbr enabled >/dev/null 2>&1 && {
-        /usr/local/etc/rc.d/rustdesk-hbbr status >/dev/null 2>&1 || /usr/local/etc/rc.d/rustdesk-hbbr start </dev/null >/dev/null 2>&1
+HBBR_RC="/usr/local/etc/rc.d/os_rustdesk_hbbr"
+[ -x "$HBBR_RC" ] || HBBR_RC="/usr/local/etc/rc.d/rustdesk-hbbr"
+HBBS_RC="/usr/local/etc/rc.d/os_rustdesk_hbbs"
+[ -x "$HBBS_RC" ] || HBBS_RC="/usr/local/etc/rc.d/rustdesk-hbbs"
+
+if [ -x "$HBBR_RC" ]; then
+    "$HBBR_RC" enabled >/dev/null 2>&1 && {
+        "$HBBR_RC" status >/dev/null 2>&1 || "$HBBR_RC" start </dev/null >/dev/null 2>&1
     }
 fi
-if [ -x /usr/local/etc/rc.d/rustdesk-hbbs ]; then
-    /usr/local/etc/rc.d/rustdesk-hbbs enabled >/dev/null 2>&1 && {
-        /usr/local/etc/rc.d/rustdesk-hbbs status >/dev/null 2>&1 || /usr/local/etc/rc.d/rustdesk-hbbs start </dev/null >/dev/null 2>&1
+if [ -x "$HBBS_RC" ]; then
+    "$HBBS_RC" enabled >/dev/null 2>&1 && {
+        "$HBBS_RC" status >/dev/null 2>&1 || "$HBBS_RC" start </dev/null >/dev/null 2>&1
     }
 fi
 exit 0

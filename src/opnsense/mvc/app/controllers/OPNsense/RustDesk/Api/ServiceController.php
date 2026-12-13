@@ -49,7 +49,12 @@ class ServiceController extends ApiControllerBase
 
     public function statusAction(): array
     {
-        return $this->runJsonAction('status');
+        $res = $this->runJsonAction('status');
+        if (!isset($res['status'])) {
+            $running = !empty($res['hbbs_running']) || !empty($res['hbbr_running']);
+            $res['status'] = $running ? 'running' : 'stopped';
+        }
+        return $res;
     }
 
     public function statsAction(): array

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 - 2026-12-13
+
+- Added native OPNsense syslog integration (`rustdesk_syslog()` hook + `/var/log/rustdesk/latest.log`).
+- Added plugin-owned `os_rustdesk_hbbs` and `os_rustdesk_hbbr` rc.d scripts using `daemon -S -T` and `RUST_LOG=info` so logs appear in OPNsense Logs UI.
+- Updated `ServiceController::statusAction()` to include `status: running|stopped`.
+- Added action status feedback banner in the Overview/Settings UI.
+
 ## 1.0.0 - 2026-12-13
 
 - Initial release of `os-rustdesk-server`.

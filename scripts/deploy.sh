@@ -19,6 +19,8 @@ COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata --uid 0 --gid 0 --uname roo
 echo "==> Setting permissions and registering plugin..."
 ssh $SSH_OPTS "$HOST" /bin/sh <<'EOF'
 chmod 0755 \
+    /usr/local/etc/rc.d/os_rustdesk_hbbs \
+    /usr/local/etc/rc.d/os_rustdesk_hbbr \
     /usr/local/etc/rc.syshook.d/start/91-rustdesk \
     /usr/local/opnsense/scripts/OPNsense/RustDesk/*
 if [ -f /usr/local/etc/rc.d/configd ]; then
@@ -29,6 +31,8 @@ if [ -f /usr/local/opnsense/mvc/script/run_migrations.php ]; then
 fi
 if [ -x /usr/local/sbin/configctl ]; then
     /usr/local/sbin/configctl template reload OPNsense/RustDesk >/dev/null 2>&1 || true
+    /usr/local/sbin/configctl template reload OPNsense/Syslog >/dev/null 2>&1 || true
+    /usr/local/sbin/configctl syslog reload >/dev/null 2>&1 || true
 fi
 if [ -f /usr/local/etc/rc.configure_plugins ]; then
     /usr/local/etc/rc.configure_plugins POST_INSTALL

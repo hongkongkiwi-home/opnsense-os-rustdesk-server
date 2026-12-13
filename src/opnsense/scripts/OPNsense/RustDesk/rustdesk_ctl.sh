@@ -3,8 +3,10 @@
 set -eu
 
 ACTION="${1:-status}"
-HBBS_RC="/usr/local/etc/rc.d/rustdesk-hbbs"
-HBBR_RC="/usr/local/etc/rc.d/rustdesk-hbbr"
+HBBS_RC="/usr/local/etc/rc.d/os_rustdesk_hbbs"
+[ -x "$HBBS_RC" ] || HBBS_RC="/usr/local/etc/rc.d/rustdesk-hbbs"
+HBBR_RC="/usr/local/etc/rc.d/os_rustdesk_hbbr"
+[ -x "$HBBR_RC" ] || HBBR_RC="/usr/local/etc/rc.d/rustdesk-hbbr"
 HBBS_BIN="/usr/local/bin/hbbs"
 HBBR_BIN="/usr/local/bin/hbbr"
 

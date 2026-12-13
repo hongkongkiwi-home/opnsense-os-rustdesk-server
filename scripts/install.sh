@@ -17,7 +17,9 @@ fi
 
 echo "==> Copying plugin files to /usr/local/..."
 cp -R "$SRC_DIR/src/etc" "$SRC_DIR/src/opnsense" /usr/local/
-chmod 0755 /usr/local/etc/rc.syshook.d/start/91-rustdesk \
+chmod 0755 /usr/local/etc/rc.d/os_rustdesk_hbbs \
+           /usr/local/etc/rc.d/os_rustdesk_hbbr \
+           /usr/local/etc/rc.syshook.d/start/91-rustdesk \
            /usr/local/opnsense/scripts/OPNsense/RustDesk/*
 
 if [ ! -x /usr/local/bin/hbbs ] || [ ! -x /usr/local/bin/hbbr ]; then
@@ -33,6 +35,8 @@ if [ -f /usr/local/opnsense/mvc/script/run_migrations.php ]; then
 fi
 if [ -x /usr/local/sbin/configctl ]; then
     /usr/local/sbin/configctl template reload OPNsense/RustDesk >/dev/null 2>&1 || true
+    /usr/local/sbin/configctl template reload OPNsense/Syslog >/dev/null 2>&1 || true
+    /usr/local/sbin/configctl syslog reload >/dev/null 2>&1 || true
 fi
 if [ -f /usr/local/etc/rc.configure_plugins ]; then
     /usr/local/etc/rc.configure_plugins POST_INSTALL
