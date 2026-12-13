@@ -6,12 +6,24 @@
 {%   set require_key = OPNsense.RustDesk.general.require_key|default('1') %}
 {%   set data_dir = OPNsense.RustDesk.general.data_dir|default('/var/db/rustdesk-server')|trim %}
 {%   set extra = OPNsense.RustDesk.general.extra_hbbr_args|default('')|trim %}
+{%   set single_bw = OPNsense.RustDesk.general.single_bandwidth|default('')|trim %}
+{%   set total_bw = OPNsense.RustDesk.general.total_bandwidth|default('')|trim %}
+{%   set limit_spd = OPNsense.RustDesk.general.limit_speed|default('')|trim %}
 {%   set args = [] %}
 {%   if hbbr_port and hbbr_port != '21117' %}{% set _ = args.append('-p ' ~ hbbr_port) %}{% endif %}
 {%   if require_key == '1' %}{% set _ = args.append('-k _') %}{% endif %}
 {%   if extra %}{% set _ = args.append(extra) %}{% endif %}
 rustdesk_hbbr_enable="YES"
 rustdesk_hbbr_args="{{ args|join(' ') }}"
+{%   if single_bw %}
+rustdesk_hbbr_single_bw="{{ single_bw }}"
+{%   endif %}
+{%   if total_bw %}
+rustdesk_hbbr_total_bw="{{ total_bw }}"
+{%   endif %}
+{%   if limit_spd %}
+rustdesk_hbbr_limit_speed="{{ limit_spd }}"
+{%   endif %}
 {%   if data_dir %}
 rustdesk_hbbr_chdir="{{ data_dir }}"
 {%   endif %}

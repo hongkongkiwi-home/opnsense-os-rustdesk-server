@@ -13,6 +13,24 @@ class ArgsBuilder
         return (bool)preg_match('/^[A-Za-z0-9.\-:\[\]]{1,253}$/', $host);
     }
 
+    public static function validateExtraArgs(string $args): bool
+    {
+        return (bool)preg_match('/^[A-Za-z0-9._,:\/=\- ]{0,256}$/', $args);
+    }
+
+    public static function buildClientConfigB64(string $host, int $hbbsPort, int $hbbrPort, string $pubKey): string
+    {
+        $host = trim($host);
+        $pubKey = trim($pubKey);
+        if ($host === '' || $pubKey === '') {
+            return '';
+        }
+        $idAddr = $hbbsPort !== 21116 ? "{$host}:{$hbbsPort}" : $host;
+        $relayAddr = $hbbrPort !== 21117 ? "{$host}:{$hbbrPort}" : $host;
+        $json = json_encode(['host' => $idAddr, 'relay' => $relayAddr, 'key' => $pubKey], JSON_UNESCAPED_SLASHES);
+        return $json === false ? '' : base64_encode($json);
+    }
+
     public static function buildHbbsArgs(array $cfg): string
     {
         $relayHost = trim((string)($cfg['relay_host'] ?? ''));

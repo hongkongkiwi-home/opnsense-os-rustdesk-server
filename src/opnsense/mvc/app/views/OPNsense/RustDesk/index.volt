@@ -21,6 +21,8 @@ $(document).ready(function() {
             $('#rd-id-server').text(data.relay_host || '(not configured)');
             $('#rd-relay-server').text(data.relay_host ? (data.relay_host + (data.hbbr_port && data.hbbr_port !== 21117 ? ':' + data.hbbr_port : '')) : '(not configured)');
             $('#rd-pubkey').val(data.public_key || '');
+            $('#rd-client-b64').val(data.client_config_b64 || '');
+            $('#rd-listening-ports').text((data.listening_ports && data.listening_ports.length) ? data.listening_ports.join(', ') : '(none)');
             $('#rd-key-mode').text(data.require_key ? 'Enforced (-k _)' : 'Disabled (open relay risk)');
         });
     }
@@ -109,6 +111,14 @@ $(document).ready(function() {
         }
     });
 
+    $('#btn-rd-copy-b64').click(function() {
+        var val = $('#rd-client-b64').val();
+        if (val && navigator.clipboard) {
+            navigator.clipboard.writeText(val);
+            showMsg('Base64 client import config copied to clipboard.', 'info');
+        }
+    });
+
     $('#btn-rd-install').click(function() {
         $('#btn-rd-install').prop('disabled', true);
         ajaxCall('/api/rustdesk/service/installServer', {}, function(data) {
@@ -171,6 +181,7 @@ $(document).ready(function() {
                 <tr><td style="width:220px;"><strong>{{ lang._('ID Server (hbbs)') }}</strong></td><td id="rd-hbbs-status">-</td></tr>
                 <tr><td><strong>{{ lang._('Relay Server (hbbr)') }}</strong></td><td id="rd-hbbr-status">-</td></tr>
                 <tr><td><strong>{{ lang._('Version') }}</strong></td><td id="rd-version">-</td></tr>
+                <tr><td><strong>{{ lang._('Listening Ports') }}</strong></td><td id="rd-listening-ports" style="font-family:monospace;">-</td></tr>
                 <tr><td><strong>{{ lang._('Key Authentication') }}</strong></td><td id="rd-key-mode">-</td></tr>
             </tbody>
         </table>
@@ -188,6 +199,17 @@ $(document).ready(function() {
                             <span class="input-group-btn">
                                 <button id="btn-rd-copy-key" class="btn btn-default" type="button" title="{{ lang._('Copy public key') }}"><i class="fa fa-copy"></i></button>
                                 <button id="btn-rd-rotate-key" class="btn btn-danger" type="button" title="{{ lang._('Rotate keypair') }}"><i class="fa fa-key"></i> {{ lang._('Rotate') }}</button>
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>{{ lang._('Client Import (Base64)') }}</strong></td>
+                    <td>
+                        <div class="input-group">
+                            <input id="rd-client-b64" type="text" class="form-control" readonly style="font-family:monospace;" />
+                            <span class="input-group-btn">
+                                <button id="btn-rd-copy-b64" class="btn btn-default" type="button" title="{{ lang._('Copy client import config') }}"><i class="fa fa-copy"></i></button>
                             </span>
                         </div>
                     </td>

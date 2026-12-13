@@ -1,33 +1,163 @@
+<div align="center">
+
 # OPNsense RustDesk Server (`os-rustdesk-server`)
 
-OPNsense plugin for managing a self-hosted **RustDesk** ID/rendezvous (`hbbs`) and relay (`hbbr`) server directly on OPNsense, backed by FreeBSD's native `rustdesk-server` package.
+**Native OPNsense plugin for managing a self-hosted RustDesk ID/rendezvous (`hbbs`) and relay (`hbbr`) server using FreeBSD's official `rustdesk-server` package.**
 
-- **Native OPNsense integration**: Lives under **Services → RustDesk Server** with settings stored in `/conf/config.xml`, RBAC ACL (`page-services-rustdesk`), and a dashboard widget (`RustDesk`).
-- **No custom daemon**: Supervises FreeBSD's `/usr/local/bin/hbbs` and `/usr/local/bin/hbbr` binaries as the unprivileged `rustdesk` user.
-- **Built-in installer**: Fetches the official FreeBSD `net/rustdesk-server` `.pkg` matching the running ABI without permanently enabling the FreeBSD pkg repo.
-- **Operational checks**: Shows live PID/RSS, version, public key (`id_ed25519.pub`), copyable client config, key rotation, live logs, and detects PF UDP redirects conflicting with `hbbs` (e.g. Hysteria2 port hopping).
+<p>
+  <a href="https://github.com/hongkongkiwi/opnsense-os-rustdesk-server/actions/workflows/release.yml"><img src="https://github.com/hongkongkiwi/opnsense-os-rustdesk-server/actions/workflows/release.yml/badge.svg" alt="CI Status" /></a>
+  <a href="https://github.com/hongkongkiwi/opnsense-os-rustdesk-server/releases/latest"><img src="https://img.shields.io/github/v/release/hongkongkiwi/opnsense-os-rustdesk-server?label=release" alt="Latest Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-BSD--2--Clause-blue.svg" alt="License: BSD-2-Clause" /></a>
+  <img src="https://img.shields.io/badge/OPNsense-24%20%2F%2025%20%2F%2026-D94F00.svg" alt="OPNsense 24 / 25 / 26" />
+  <img src="https://img.shields.io/badge/FreeBSD-14%20%2F%2015%20amd64-AB2B28.svg" alt="FreeBSD 14 / 15 amd64" />
+  <img src="https://img.shields.io/badge/footprint-~20%20MB%20RSS-000000.svg?logo=rust" alt="Rust hbbs/hbbr ~20 MB RSS" />
+</p>
 
-## Quick Install
+<p>
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#firewall-rules">Firewall</a> ·
+  <a href="#coexistence--dynamic-dns">DDNS &amp; Coexistence</a> ·
+  <a href="#client-setup">Client Setup</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="#uninstall">Uninstall</a>
+</p>
+
+</div>
+
+---
+
+## Features
+
+- **Native OPNsense citizen**: Lives under **Services → RustDesk Server** (`Overview`, `Settings`, `Logs`), persists settings in `/conf/config.xml`, respects RBAC ACLs (`page-services-rustdesk`), and includes a Dashboard Widget (`RustDesk`).
+- **Lightweight native Rust binaries**: Supervises FreeBSD's official `/usr/local/bin/hbbs` and `/usr/local/bin/hbbr` as the unprivileged `rustdesk` user (~20 MB RSS total at idle, no external database).
+- **ABI-aware installer**: `install_server.sh` fetches the matching `net/rustdesk-server` `.pkg` from `pkg.freebsd.org` (`latest`, falling back to `quarterly`) without permanently enabling the FreeBSD pkg repository.
+- **Native OPNsense syslog**: Ships `rustdesk_syslog()` and `OPNsense/Syslog/local/rustdesk.conf` (`f_local_rustdesk`), writing structured logs to `/var/log/rustdesk/rustdesk_YYYYMMDD.log` with `HOME` scoped to the data directory.
+- **Security & key management**: Enforces `-k _` by default (prevents open-relay abuse), validates `extra_*_args` against shell metacharacters, backs up existing `id_ed25519` keypairs on rotation, and exports a **Base64 client import string**.
+- **Live diagnostics**: Reports PID, RSS, version, bound TCP/UDP listening ports, and detects **PF UDP redirect conflicts** covering `hbbs`'s UDP hole-punching port (such as Hysteria2 port hopping).
+- **Advanced relay tuning**: Optional `ALWAYS_USE_RELAY=Y`, `SINGLE_BANDWIDTH`, `TOTAL_BANDWIDTH`, and `LIMIT_SPEED` controls for `hbbs`/`hbbr`.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Clients["Remote RustDesk Clients"] --> DNS["DDNS (DNS-only CNAME)\n& Split-Horizon LAN DNS"]
+  DNS --> WAN["OPNsense WAN (PF)\n21115/tcp, 21116/tcp+udp, 21117/tcp"]
+  WAN --> HBBS["hbbs (rustdesk user)\nID / Hole-Punching / -k _"]
+  WAN --> HBBR["hbbr (rustdesk user)\nEncrypted Relay Fallback"]
+  HBBS -.->|"P2P succeeds"| Direct["Direct Peer-to-Peer"]
+  HBBS -.->|"P2P blocked"| HBBR
+```
+
+Both `hbbs` and `hbbr` store state in `/var/db/rustdesk-server` (`db_v2.sqlite3`, `id_ed25519`, `id_ed25519.pub`) and are started on boot via `/usr/local/etc/rc.syshook.d/start/91-rustdesk`.
+
+---
+
+## Installation
+
+### Option A — Install `.pkg` from GitHub Releases
+
+Download `os-rustdesk-server-<version>.pkg` from [Releases](https://github.com/hongkongkiwi/opnsense-os-rustdesk-server/releases) and install on OPNsense:
+
+```sh
+pkg add -f os-rustdesk-server-1.1.0.pkg
+```
+
+### Option B — 1-Line Installer on OPNsense
 
 ```sh
 fetch -o - https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-rustdesk-server/main/scripts/install.sh | sh
 ```
 
-Or deploy from a local checkout:
+### Option C — Deploy over SSH from macOS / Linux
 
 ```sh
 sh scripts/deploy.sh root@192.168.30.1
 ```
 
-## Required Firewall Rules (WAN)
+### Option D — Build `.pkg` on FreeBSD / OPNsense
 
-| Port | Protocol | Service |
-| :--- | :--- | :--- |
-| `21115` | TCP | `hbbs` NAT type test |
-| `21116` | TCP & UDP | `hbbs` ID registration & UDP hole-punching |
-| `21117` | TCP | `hbbr` relay fallback |
+```sh
+sh scripts/build-pkg.sh
+# emits dist/os-rustdesk-server-1.1.0.pkg
+```
 
-Ports `21118` and `21119` (WebSocket/web client) are not needed for desktop/mobile clients and should remain closed unless required.
+If `hbbs`/`hbbr` are not yet installed after installing the plugin, open **Services → RustDesk Server → Overview** and click **Install rustdesk-server**.
+
+---
+
+## Firewall Rules
+
+Add inbound `pass` rules on your WAN interface pointing to `(self)`:
+
+| Port | Protocol | Service | Notes |
+| :--- | :--- | :--- | :--- |
+| `21115` | TCP | `hbbs` NAT type test | Required |
+| `21116` | TCP & UDP | `hbbs` ID registration & UDP hole-punching | Required |
+| `21117` | TCP | `hbbr` relay fallback | Required |
+| `21118` / `21119` | TCP | WebSocket / web client | Optional — leave closed unless needed |
+
+> Do not route `hbbs` or `hbbr` through an HTTP/L7 reverse proxy (HAProxy/Nginx). It breaks UDP hole-punching and forces sessions through `hbbr`.
+
+---
+
+## Coexistence & Dynamic DNS
+
+- **Hysteria2 UDP port hopping (`os-selfservicevpn`)**: If you use Hysteria2 UDP port hopping on `20000-50000`, PF will redirect `21116/UDP` to Hysteria2 and break `hbbs` hole-punching. Shift Hysteria2 port hopping to **`22000-50000`** in both the NAT/filter rules and `os-selfservicevpn`. The plugin's Overview tab automatically flags active PF UDP redirect conflicts.
+- **Dynamic DNS (Cloudflare / DDNS)**:
+  - Verify your WAN IP is public (no CGNAT).
+  - Create a **DNS-only (grey cloud)** `CNAME` (e.g. `rustdesk.opnsense.example.com → home.example.com`, TTL `300`).
+  - Set **Public / DDNS Hostname** to that domain so `hbbs` advertises it via `-r <host>:<hbbr_port>`.
+- **Split-horizon LAN DNS**: Add a local override (AdGuardHome rewrite or Unbound host override) pointing your RustDesk hostname to your OPNsense LAN IP, and optionally set **LAN Mask** (e.g. `192.168.30.0/24`) so local peers connect directly.
+
+---
+
+## Client Setup
+
+Open **Services → RustDesk Server → Overview** and either copy the fields manually into **RustDesk → Settings → Network**:
+
+- **ID Server:** `<your-ddns-hostname>` (default port `21116`)
+- **Relay Server:** `<your-ddns-hostname>` (default port `21117`)
+- **Key:** contents of `id_ed25519.pub`
+
+Or copy **Client Import (Base64)** and paste it into RustDesk's **Import Server Config** button.
+
+---
+
+## Troubleshooting
+
+- **Check service status & PF conflicts:**
+  ```sh
+  configctl rustdesk stats
+  ```
+- **Read live syslog output:**
+  ```sh
+  configctl rustdesk logs hbbs 50
+  configctl rustdesk logs hbbr 50
+  ```
+- **Confirm listeners:**
+  ```sh
+  sockstat -46 -l | grep 2111
+  ```
+- **Key rotation recovery:** Rotating keys in the UI backs up the previous pair to `id_ed25519.bak.<timestamp>` and `id_ed25519.pub.bak.<timestamp>` inside the data directory (`chmod 600`).
+
+---
+
+## Development
+
+```sh
+find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+php tests/php_unit_test.php
+sh -n scripts/*.sh src/etc/rc.d/os_rustdesk_* src/etc/rc.syshook.d/start/91-rustdesk src/opnsense/scripts/OPNsense/RustDesk/*.sh
+sh scripts/build-pkg.sh
+```
+
+Note: The GitHub repository uses Git's `sha256` object format; CI performs a native `git init --object-format=sha256` checkout.
+
+---
 
 ## Uninstall
 
@@ -36,15 +166,6 @@ sh scripts/uninstall.sh          # keeps /var/db/rustdesk-server keys & DB
 sh scripts/uninstall.sh --purge  # also removes state, keys, and logs
 ```
 
-## Development
-
-```sh
-find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
-php tests/php_unit_test.php
-sh -n scripts/*.sh src/etc/rc.syshook.d/start/91-rustdesk src/opnsense/scripts/OPNsense/RustDesk/*.sh
-sh scripts/build-pkg.sh
-```
-
 ## License
 
-BSD 2-Clause — see [LICENSE](LICENSE).
+BSD-2-Clause — see [LICENSE](LICENSE).

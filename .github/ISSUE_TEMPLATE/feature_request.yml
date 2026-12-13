@@ -1,0 +1,11 @@
+name: Feature Request
+description: Suggest an improvement for os-rustdesk-server
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: Describe the feature and why it helps.
+    validations:
+      required: true

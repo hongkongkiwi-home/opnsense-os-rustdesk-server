@@ -54,6 +54,34 @@
         <help>Directory holding db_v2.sqlite3, id_ed25519, and id_ed25519.pub (default /var/db/rustdesk-server).</help>
     </field>
     <field>
+        <id>general.always_use_relay</id>
+        <label>Always Use Relay</label>
+        <type>checkbox</type>
+        <advanced>true</advanced>
+        <help>Force all sessions through hbbr (ALWAYS_USE_RELAY=Y) instead of attempting direct P2P UDP hole-punching.</help>
+    </field>
+    <field>
+        <id>general.single_bandwidth</id>
+        <label>Single Connection Bandwidth (Mb/s)</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Optional hbbr SINGLE_BANDWIDTH cap per session in Mb/s (empty uses default 128 Mb/s).</help>
+    </field>
+    <field>
+        <id>general.total_bandwidth</id>
+        <label>Total Relay Bandwidth (Mb/s)</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Optional hbbr TOTAL_BANDWIDTH cap in Mb/s (empty uses default 1024 Mb/s).</help>
+    </field>
+    <field>
+        <id>general.limit_speed</id>
+        <label>Downgrade Speed Limit (Mb/s)</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Optional hbbr LIMIT_SPEED in Mb/s when downgrade threshold is hit (empty uses default 32 Mb/s).</help>
+    </field>
+    <field>
         <id>general.extra_hbbs_args</id>
         <label>Extra hbbs Arguments</label>
         <type>text</type>

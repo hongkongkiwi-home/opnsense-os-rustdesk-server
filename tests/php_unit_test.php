@@ -56,9 +56,23 @@ assertTrue(ArgsBuilder::detectUdpPortConflict($pfClean, 21116) === false, 'no co
 $pfExact = "rdr pass on igc5 inet proto udp from any to (igc5) port = 21116 -> 127.0.0.1 port 8443\n";
 assertTrue(ArgsBuilder::detectUdpPortConflict($pfExact, 21116) === true, 'detect exact port conflict');
 
-// 4. Relay host validation
+// 4. Relay host & extra args validation
 assertTrue(ArgsBuilder::validateRelayHost('rustdesk.opnsense.starship.nexus') === true, 'valid hostname');
 assertTrue(ArgsBuilder::validateRelayHost('') === true, 'empty hostname allowed');
 assertTrue(ArgsBuilder::validateRelayHost('bad host; rm -rf /') === false, 'reject shell injection');
+
+assertTrue(ArgsBuilder::validateExtraArgs('-s 2 --mask 192.168.30.0/24') === true, 'valid extra args');
+assertTrue(ArgsBuilder::validateExtraArgs('-s 2; id') === false, 'reject semicolon in extra args');
+assertTrue(ArgsBuilder::validateExtraArgs('$(whoami)') === false, 'reject subshell in extra args');
+
+// 5. Client config base64 export
+$b64 = ArgsBuilder::buildClientConfigB64('rustdesk.opnsense.starship.nexus', 21116, 21117, 'PUBKEY==');
+$decoded = json_decode((string)base64_decode($b64, true), true);
+assertTrue(is_array($decoded) && $decoded['host'] === 'rustdesk.opnsense.starship.nexus' && $decoded['relay'] === 'rustdesk.opnsense.starship.nexus' && $decoded['key'] === 'PUBKEY==', 'base64 client config default ports');
+
+$b64Custom = ArgsBuilder::buildClientConfigB64('rustdesk.opnsense.starship.nexus', 21216, 21217, 'PUBKEY==');
+$decodedCustom = json_decode((string)base64_decode($b64Custom, true), true);
+assertTrue(is_array($decodedCustom) && $decodedCustom['host'] === 'rustdesk.opnsense.starship.nexus:21216' && $decodedCustom['relay'] === 'rustdesk.opnsense.starship.nexus:21217', 'base64 client config custom ports');
+assertTrue(ArgsBuilder::buildClientConfigB64('', 21116, 21117, 'PUBKEY==') === '', 'empty host returns empty b64');
 
 echo "OK: all os-rustdesk-server unit tests passed.\n";

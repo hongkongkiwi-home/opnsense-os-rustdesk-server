@@ -18,10 +18,15 @@ load_rc_config $name
 : ${rustdesk_hbbr_group:=rustdesk}
 : ${rustdesk_hbbr_chdir:=/var/db/rustdesk-server}
 
+hbbr_env="HOME=${rustdesk_hbbr_chdir} RUST_LOG=info"
+[ -n "${rustdesk_hbbr_single_bw:-}" ] && hbbr_env="${hbbr_env} SINGLE_BANDWIDTH=${rustdesk_hbbr_single_bw}"
+[ -n "${rustdesk_hbbr_total_bw:-}" ] && hbbr_env="${hbbr_env} TOTAL_BANDWIDTH=${rustdesk_hbbr_total_bw}"
+[ -n "${rustdesk_hbbr_limit_speed:-}" ] && hbbr_env="${hbbr_env} LIMIT_SPEED=${rustdesk_hbbr_limit_speed}"
+
 pidfile=/var/run/rustdesk_hbbr.pid
 command=/usr/sbin/daemon
 procname=/usr/local/bin/hbbr
-command_args="-S -T ${name} -p ${pidfile} /usr/bin/env RUST_LOG=info ${procname} ${rustdesk_hbbr_args}"
+command_args="-S -T ${name} -p ${pidfile} /usr/bin/env ${hbbr_env} ${procname} ${rustdesk_hbbr_args}"
 
 start_precmd=os_rustdesk_hbbr_precmd
 

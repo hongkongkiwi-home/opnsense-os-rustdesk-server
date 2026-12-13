@@ -45,9 +45,35 @@
         </data_dir>
         <extra_hbbs_args type="TextField">
             <Required>N</Required>
+            <Mask>/^[A-Za-z0-9._,:\/=\- ]{0,256}$/</Mask>
+            <ValidationMessage>Extra hbbs arguments contain disallowed characters.</ValidationMessage>
         </extra_hbbs_args>
         <extra_hbbr_args type="TextField">
             <Required>N</Required>
+            <Mask>/^[A-Za-z0-9._,:\/=\- ]{0,256}$/</Mask>
+            <ValidationMessage>Extra hbbr arguments contain disallowed characters.</ValidationMessage>
         </extra_hbbr_args>
+        <always_use_relay type="BooleanField">
+            <Default>0</Default>
+            <Required>Y</Required>
+        </always_use_relay>
+        <single_bandwidth type="IntegerField">
+            <Required>N</Required>
+            <MinimumValue>1</MinimumValue>
+            <MaximumValue>10000</MaximumValue>
+            <ValidationMessage>Single connection bandwidth must be between 1 and 10000 Mb/s.</ValidationMessage>
+        </single_bandwidth>
+        <total_bandwidth type="IntegerField">
+            <Required>N</Required>
+            <MinimumValue>1</MinimumValue>
+            <MaximumValue>100000</MaximumValue>
+            <ValidationMessage>Total relay bandwidth must be between 1 and 100000 Mb/s.</ValidationMessage>
+        </total_bandwidth>
+        <limit_speed type="IntegerField">
+            <Required>N</Required>
+            <MinimumValue>1</MinimumValue>
+            <MaximumValue>10000</MaximumValue>
+            <ValidationMessage>Speed limit must be between 1 and 10000 Mb/s.</ValidationMessage>
+        </limit_speed>
     </items>
 </model>

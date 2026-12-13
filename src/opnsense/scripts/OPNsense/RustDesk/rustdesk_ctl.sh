@@ -66,7 +66,7 @@ emit_stats() {
     hbbr_port="$(read_cfg_val hbbr_port 21117)"
     require_key="$(read_cfg_val require_key 1)"
     DATA_DIR="$data_dir" RELAY_HOST="$relay_host" HBBS_PORT="$hbbs_port" HBBR_PORT="$hbbr_port" REQUIRE_KEY="$require_key" python3 - <<'PY'
-import json, os, re, subprocess
+import base64, json, os, re, subprocess
 
 def run(cmd):
     try:
@@ -128,6 +128,29 @@ for line in pf_nat.splitlines():
         conflict = True
         break
 
+sock_out = run(["sockstat", "-46", "-l"])
+target_ports = {hbbs_port - 1, hbbs_port, hbbr_port}
+listening = set()
+for line in sock_out.splitlines():
+    if "hbbs" not in line and "hbbr" not in line:
+        continue
+    m = re.search(r"\b(tcp|udp)(?:46|4|6)?\s+\S+:(\d+)\b", line)
+    if not m:
+        continue
+    proto = "tcp" if m.group(1) == "tcp" else "udp"
+    p = int(m.group(2))
+    if p in target_ports:
+        listening.add(f"{p}/{proto}")
+listening_ports = sorted(listening, key=lambda s: (int(s.split("/")[0]), s.split("/")[1]))
+
+relay_host = os.environ.get("RELAY_HOST", "")
+client_config_b64 = ""
+if relay_host and pubkey:
+    relay_addr = f"{relay_host}:{hbbr_port}" if hbbr_port != 21117 else relay_host
+    id_addr = f"{relay_host}:{hbbs_port}" if hbbs_port != 21116 else relay_host
+    payload = json.dumps({"host": id_addr, "relay": relay_addr, "key": pubkey}, separators=(",", ":"))
+    client_config_b64 = base64.b64encode(payload.encode("utf-8")).decode("ascii")
+
 print(json.dumps({
     "ok": True,
     "installed": installed,
@@ -139,11 +162,13 @@ print(json.dumps({
     "hbbr_rss_kb": hbbr_rss,
     "hbbs_version": hbbs_ver,
     "public_key": pubkey,
-    "relay_host": os.environ.get("RELAY_HOST", ""),
+    "relay_host": relay_host,
     "hbbs_port": hbbs_port,
     "hbbr_port": hbbr_port,
     "require_key": os.environ.get("REQUIRE_KEY", "1") == "1",
     "pf_udp_conflict": conflict,
+    "listening_ports": listening_ports,
+    "client_config_b64": client_config_b64,
 }))
 PY
 }
@@ -156,6 +181,14 @@ rotate_key() {
     fi
     svc_cmd "$HBBR_RC" stop || true
     svc_cmd "$HBBS_RC" stop || true
+    ts="$(date +%s)"
+    if [ -f "${data_dir}/id_ed25519" ]; then
+        cp -p "${data_dir}/id_ed25519" "${data_dir}/id_ed25519.bak.${ts}"
+        chmod 600 "${data_dir}/id_ed25519.bak.${ts}"
+    fi
+    if [ -f "${data_dir}/id_ed25519.pub" ]; then
+        cp -p "${data_dir}/id_ed25519.pub" "${data_dir}/id_ed25519.pub.bak.${ts}"
+    fi
     rm -f "${data_dir}/id_ed25519" "${data_dir}/id_ed25519.pub"
     svc_cmd "$HBBS_RC" start || true
     svc_cmd "$HBBR_RC" start || true

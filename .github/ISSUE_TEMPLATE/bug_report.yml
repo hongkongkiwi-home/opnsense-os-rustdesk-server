@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a bug in os-rustdesk-server
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened vs. what you expected?
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: OPNsense version, plugin version, and rustdesk-server version
+      placeholder: OPNsense 26.7.11, os-rustdesk-server 1.1.0, hbbs 1.1.16
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Output
+      description: Output of `configctl rustdesk stats` and `configctl rustdesk logs hbbs 30` (redact any private data)
+      render: text

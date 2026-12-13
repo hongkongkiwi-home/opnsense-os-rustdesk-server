@@ -18,11 +18,14 @@ load_rc_config $name
 : ${rustdesk_hbbs_user:=rustdesk}
 : ${rustdesk_hbbs_group:=rustdesk}
 : ${rustdesk_hbbs_chdir:=/var/db/rustdesk-server}
+: ${rustdesk_hbbs_always_relay:=N}
+
+hbbs_env="HOME=${rustdesk_hbbs_chdir} RUST_LOG=info ALWAYS_USE_RELAY=${rustdesk_hbbs_always_relay}"
 
 pidfile=/var/run/rustdesk_hbbs.pid
 command=/usr/sbin/daemon
 procname=/usr/local/bin/hbbs
-command_args="-S -T ${name} -p ${pidfile} /usr/bin/env RUST_LOG=info ${procname} ${rustdesk_hbbs_args}"
+command_args="-S -T ${name} -p ${pidfile} /usr/bin/env ${hbbs_env} ${procname} ${rustdesk_hbbs_args}"
 
 start_precmd=os_rustdesk_hbbs_precmd
 

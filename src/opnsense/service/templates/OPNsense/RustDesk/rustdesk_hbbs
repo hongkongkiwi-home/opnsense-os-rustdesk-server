@@ -9,6 +9,7 @@
 {%   set lan_mask = OPNsense.RustDesk.general.lan_mask|default('')|trim %}
 {%   set data_dir = OPNsense.RustDesk.general.data_dir|default('/var/db/rustdesk-server')|trim %}
 {%   set extra = OPNsense.RustDesk.general.extra_hbbs_args|default('')|trim %}
+{%   set always_relay = OPNsense.RustDesk.general.always_use_relay|default('0') %}
 {%   set relay_target = (relay_host ~ ':' ~ hbbr_port) if relay_host else '127.0.0.1:' ~ hbbr_port %}
 {%   set args = ['-r ' ~ relay_target] %}
 {%   if hbbs_port and hbbs_port != '21116' %}{% set _ = args.append('-p ' ~ hbbs_port) %}{% endif %}
@@ -18,6 +19,7 @@
 rustdesk_hbbs_enable="YES"
 rustdesk_hbbs_ip="{{ relay_target }}"
 rustdesk_hbbs_args="{{ args|join(' ') }}"
+rustdesk_hbbs_always_relay="{{ 'Y' if always_relay == '1' else 'N' }}"
 {%   if data_dir %}
 rustdesk_hbbs_chdir="{{ data_dir }}"
 {%   endif %}
