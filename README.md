@@ -7,8 +7,8 @@
 **Native OPNsense plugin for managing a self-hosted RustDesk ID/rendezvous (`hbbs`) and relay (`hbbr`) server using FreeBSD's official `rustdesk-server` package.**
 
 <p>
-  <a href="https://github.com/hongkongkiwi/opnsense-os-rustdesk-server/actions/workflows/release.yml"><img src="https://github.com/hongkongkiwi/opnsense-os-rustdesk-server/actions/workflows/release.yml/badge.svg" alt="CI Status" /></a>
-  <a href="https://github.com/hongkongkiwi/opnsense-os-rustdesk-server/releases/latest"><img src="https://img.shields.io/github/v/release/hongkongkiwi/opnsense-os-rustdesk-server?label=release" alt="Latest Release" /></a>
+  <a href="https://github.com/hongkongkiwi-home/opnsense-os-rustdesk-server/actions/workflows/release.yml"><img src="https://github.com/hongkongkiwi-home/opnsense-os-rustdesk-server/actions/workflows/release.yml/badge.svg" alt="CI Status" /></a>
+  <a href="https://github.com/hongkongkiwi-home/opnsense-os-rustdesk-server/releases/latest"><img src="https://img.shields.io/github/v/release/hongkongkiwi-home/opnsense-os-rustdesk-server?label=release" alt="Latest Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-BSD--2--Clause-blue.svg" alt="License: BSD-2-Clause" /></a>
   <img src="https://img.shields.io/badge/OPNsense-24%20%2F%2025%20%2F%2026-D94F00.svg" alt="OPNsense 24 / 25 / 26" />
   <img src="https://img.shields.io/badge/FreeBSD-14%20%2F%2015%20amd64-AB2B28.svg" alt="FreeBSD 14 / 15 amd64" />
@@ -68,31 +68,47 @@ Both `hbbs` and `hbbr` store state in `/var/db/rustdesk-server` (`db_v2.sqlite3`
 
 ## Installation
 
-### Option A — Install `.pkg` from GitHub Releases
+### Option A — Install via `opnsense-packages` Repository (Recommended)
 
-Download `os-rustdesk-server-<version>.pkg` from [Releases](https://github.com/hongkongkiwi/opnsense-os-rustdesk-server/releases) and install on OPNsense:
+`os-rustdesk-server` is published in the unified [`hongkongkiwi-home/opnsense-packages`](https://github.com/hongkongkiwi-home/opnsense-packages) package repository for native OPNsense installs and updates.
+
+1. Add the repository once on OPNsense (SSH as `root`):
+
+   ```sh
+   fetch -o /tmp/bootstrap.sh https://github.com/hongkongkiwi-home/opnsense-packages/releases/latest/download/bootstrap.sh && sh /tmp/bootstrap.sh
+   ```
+
+2. Install `os-rustdesk-server` from **System → Firmware → Plugins** in the OPNsense Web UI, or via CLI:
+
+   ```sh
+   pkg install os-rustdesk-server
+   ```
+
+### Option B — Install `.pkg` from GitHub Releases
+
+Download `os-rustdesk-server-<version>.pkg` from [Releases](https://github.com/hongkongkiwi-home/opnsense-os-rustdesk-server/releases) and install on OPNsense:
 
 ```sh
-pkg add -f os-rustdesk-server-1.1.0.pkg
+pkg add -f os-rustdesk-server-1.1.1.pkg
 ```
 
-### Option B — 1-Line Installer on OPNsense
+### Option C — 1-Line Installer on OPNsense
 
 ```sh
-fetch -o - https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-rustdesk-server/main/scripts/install.sh | sh
+fetch -o - https://raw.githubusercontent.com/hongkongkiwi-home/opnsense-os-rustdesk-server/main/scripts/install.sh | sh
 ```
 
-### Option C — Deploy over SSH from macOS / Linux
+### Option D — Deploy over SSH from macOS / Linux
 
 ```sh
 sh scripts/deploy.sh root@192.168.30.1
 ```
 
-### Option D — Build `.pkg` on FreeBSD / OPNsense
+### Option E — Build `.pkg` on FreeBSD / OPNsense
 
 ```sh
 sh scripts/build-pkg.sh
-# emits dist/os-rustdesk-server-1.1.0.pkg
+# emits dist/os-rustdesk-server-1.1.1.pkg
 ```
 
 If `hbbs`/`hbbr` are not yet installed after installing the plugin, open **Services → RustDesk Server → Overview** and click **Install rustdesk-server**.
@@ -171,6 +187,14 @@ Note: The GitHub repository uses Git's `sha256` object format; CI performs a nat
 
 ## Uninstall
 
+If installed via `opnsense-packages` or `pkg`, remove the package from **System → Firmware → Plugins** or via CLI (keeps `/var/db/rustdesk-server` keys & DB):
+
+```sh
+pkg delete os-rustdesk-server
+```
+
+For script/manual installs, or to remove state, keys, and logs as well:
+
 ```sh
 sh scripts/uninstall.sh          # keeps /var/db/rustdesk-server keys & DB
 sh scripts/uninstall.sh --purge  # also removes state, keys, and logs
@@ -178,8 +202,9 @@ sh scripts/uninstall.sh --purge  # also removes state, keys, and logs
 
 ## Related OPNsense Plugins
 
-- **[`os-stealth-tunnels`](https://github.com/hongkongkiwi/opnsense-os-stealth-tunnels)** — Unified OPNsense plugin & Rust daemon for VLESS+Reality, Hysteria2, AmneziaWG, residential exit-node failover, and self-service client management.
-- **[`os-proxycheap`](https://github.com/hongkongkiwi/opnsense-os-proxycheap)** — Native OPNsense plugin & Rust daemon for Proxy-Cheap account sync, WAN IP whitelisting, and FreeBSD PF + Xray-core policy routing.
+- **[`opnsense-packages`](https://github.com/hongkongkiwi-home/opnsense-packages)** — Unified FreeBSD/OPNsense `pkg` repository hosting `os-rustdesk-server` and related plugins.
+- **[`os-stealth-tunnels`](https://github.com/hongkongkiwi-home/opnsense-os-stealth-tunnels)** — Unified OPNsense plugin & Rust daemon for VLESS+Reality, Hysteria2, AmneziaWG, residential exit-node failover, and self-service client management.
+- **[`os-proxycheap`](https://github.com/hongkongkiwi-home/opnsense-os-proxycheap)** — Native OPNsense plugin & Rust daemon for Proxy-Cheap account sync, WAN IP whitelisting, and FreeBSD PF + Xray-core policy routing.
 
 ## License
 
