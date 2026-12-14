@@ -30,7 +30,7 @@ origin: "net/os-rustdesk-server"
 categories: ["net"]
 licenses: ["BSD2CLAUSE"]
 comment: "RustDesk Self-Hosted ID/Rendezvous (hbbs) and Relay (hbbr) Server"
-www: "https://github.com/hongkongkiwi/opnsense-os-rustdesk-server"
+www: "https://github.com/hongkongkiwi-home/opnsense-os-rustdesk-server"
 maintainer: "andy@starship.nexus"
 prefix: "/"
 abi: "${ABI}"

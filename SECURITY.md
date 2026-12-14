@@ -3,7 +3,7 @@
 ## Reporting a Vulnerability
 
 Please report security issues privately via GitHub Security Advisories at
-https://github.com/hongkongkiwi/opnsense-os-rustdesk-server/security/advisories.
+https://github.com/hongkongkiwi-home/opnsense-os-rustdesk-server/security/advisories.
 
 ## Security Notes
 
