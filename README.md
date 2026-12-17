@@ -208,4 +208,4 @@ sh scripts/uninstall.sh --purge  # also removes state, keys, and logs
 
 ## License
 
-BSD-2-Clause — see [LICENSE](LICENSE).
+BSD-2-Clause — see [LICENSE](LICENSE). For release notes, contribution guidelines, and security reporting, see [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md).
