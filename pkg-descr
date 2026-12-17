@@ -3,4 +3,4 @@ and relay (hbbr) server directly on OPNsense, with config.xml persistence,
 service controls, key management, PF UDP port conflict detection, live logs,
 and a dashboard widget.
 
-WWW: https://github.com/hongkongkiwi-home/opnsense-os-rustdesk-server
+WWW: https://github.com/hongkongkiwi-opnsense/opnsense-os-rustdesk-server

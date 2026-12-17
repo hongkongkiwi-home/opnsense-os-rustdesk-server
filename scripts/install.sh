@@ -2,7 +2,7 @@
 # 1-line installer for os-rustdesk-server on OPNsense (run as root).
 set -eu
 
-REPO_URL="${RUSTDESK_PLUGIN_REPO_URL:-https://github.com/hongkongkiwi-home/opnsense-os-rustdesk-server}"
+REPO_URL="${RUSTDESK_PLUGIN_REPO_URL:-https://github.com/hongkongkiwi-opnsense/opnsense-os-rustdesk-server}"
 TMPDIR="$(mktemp -d /tmp/rustdesk-plugin-install.XXXXXX)"
 trap 'rm -rf "$TMPDIR"' EXIT
 

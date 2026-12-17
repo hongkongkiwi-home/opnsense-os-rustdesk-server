@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 - 2026-12-14
+
+- Rebuilt the FreeBSD package for the `FreeBSD:14:amd64` ABI.
+- Pinned the CI FreeBSD VM to 14.2 so packages carry the `FreeBSD:14:amd64` ABI.
+
 ## 1.1.0 - 2026-12-13
 
 - Set `HOME` to the configured data directory in `os_rustdesk_hbbs` and `os_rustdesk_hbbr` to silence `Failed to load config '/.config/rustdesk/RustDesk.toml'` warnings on startup.
