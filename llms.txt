@@ -3,7 +3,7 @@
 > Native OPNsense plugin for managing a self-hosted RustDesk ID/rendezvous (`hbbs`) and encrypted relay (`hbbr`) server using FreeBSD's official `rustdesk-server` package (~20 MB RSS total).
 
 ## Quick Facts
-- **Repository:** https://github.com/hongkongkiwi-opnsense/opnsense-os-rustdesk-server
+- **Repository:** https://github.com/hongkongkiwi-selfhosted/opnsense-os-rustdesk-server
 - **Package / Plugin:** `os-rustdesk-server` (`PLUGIN_NAME=rustdesk-server`)
 - **OPNsense Menu:** `Services → RustDesk Server` (`Overview`, `Settings`, `Logs`)
 - **Config XML Root:** `/conf/config.xml` → `<OPNsense><RustDesk>`
@@ -13,7 +13,7 @@
 
 ## Install & Deploy
 - **1-line installer on OPNsense (as root):**
-  `fetch -o - https://raw.githubusercontent.com/hongkongkiwi-opnsense/opnsense-os-rustdesk-server/main/scripts/install.sh | sh`
+  `fetch -o - https://raw.githubusercontent.com/hongkongkiwi-selfhosted/opnsense-os-rustdesk-server/main/scripts/install.sh | sh`
 - **Deploy from macOS/Linux over SSH:**
   `sh scripts/deploy.sh root@<opnsense-ip>`
 - **Install FreeBSD `rustdesk-server` binaries:**
@@ -32,6 +32,6 @@
 - **Hysteria2 UDP port hopping (`os-stealth-tunnels`):** Ensure PF UDP port-hopping range does not cover `21116/udp` (e.g., use `22000-50000`). The Overview tab automatically detects active PF UDP redirect conflicts.
 
 ## Documentation
-- [README.md](https://raw.githubusercontent.com/hongkongkiwi-opnsense/opnsense-os-rustdesk-server/main/README.md): Installation, firewall rules, DDNS, client setup, and troubleshooting
-- [CHANGELOG.md](https://raw.githubusercontent.com/hongkongkiwi-opnsense/opnsense-os-rustdesk-server/main/CHANGELOG.md): Release history
-- [SECURITY.md](https://raw.githubusercontent.com/hongkongkiwi-opnsense/opnsense-os-rustdesk-server/main/SECURITY.md): Security policy
+- [README.md](https://raw.githubusercontent.com/hongkongkiwi-selfhosted/opnsense-os-rustdesk-server/main/README.md): Installation, firewall rules, DDNS, client setup, and troubleshooting
+- [CHANGELOG.md](https://raw.githubusercontent.com/hongkongkiwi-selfhosted/opnsense-os-rustdesk-server/main/CHANGELOG.md): Release history
+- [SECURITY.md](https://raw.githubusercontent.com/hongkongkiwi-selfhosted/opnsense-os-rustdesk-server/main/SECURITY.md): Security policy
